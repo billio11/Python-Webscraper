@@ -1,0 +1,50 @@
+import requests
+from bs4 import BeautifulSoup
+
+def get_property_info(address):
+    # URL of the real estate website
+    url = f"https://www.example.com/search?q={address}"
+
+    # Send a GET request to the URL
+    response = requests.get(url)
+
+    # Parse the HTML content
+    soup = BeautifulSoup(response.text, 'html.parser')
+
+    # Extracting bedrooms, size, and bathrooms information
+    bedrooms = soup.find('span', {'class': 'bedroom'}).text.strip()
+    size = soup.find('span', {'class': 'size'}).text.strip()
+    bathrooms = soup.find('span', {'class': 'bathroom'}).text.strip()
+
+    return {
+        'address': address,
+        'bedrooms': bedrooms,
+        'size': size,
+        'bathrooms': bathrooms
+    }
+
+def scrape_addresses(addresses):
+    results = []
+    for address in addresses:
+        try:
+            info = get_property_info(address)
+            results.append(info)
+        except Exception as e:
+            print(f"Error scraping data for {address}: {str(e)}")
+    return results
+
+# Example list of addresses to search
+addresses_to_search = [
+    "123 Main St",
+    "456 Elm St",
+    "789 Oak St"
+]
+
+# Scrape the addresses
+results = scrape_addresses(addresses_to_search)
+
+# Print the results
+for result in results:
+    print(result)
+
+
